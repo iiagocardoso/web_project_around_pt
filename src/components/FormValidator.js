@@ -61,6 +61,7 @@ class FormValidator {
     const allInputs = Array.from(
       this._formElement.querySelectorAll(this._config.inputSelector),
     );
+    this._toggleButtonState(allInputs);
     allInputs.forEach((input) => {
       this._hideInputError(input);
     });

@@ -18,6 +18,8 @@ Around The U.S. é uma aplicação web que permite ao usuário visualizar e gere
 - CSS3 (Flexbox e Grid)
 - Metodologia BEM
 - JavaScript
+- Módulos ES6
+- Programação Orientada a Objetos (POO)
 
 ## Link do projeto
 
