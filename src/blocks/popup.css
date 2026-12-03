@@ -121,7 +121,7 @@
   border: 1px solid #ff0000;
 }
 
-.popup__content__confirm {
+.popup__content--confirm {
   min-height: auto;
 }
 
