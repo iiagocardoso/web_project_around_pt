@@ -1,9 +1,20 @@
 class Card {
-  constructor(name, link, templateSelector, handleCardImageClick) {
+  constructor(
+    name,
+    link,
+    id,
+    templateSelector,
+    handleCardImageClick,
+    handleDeleteConfirmCard,
+    handleLikeIcon,
+  ) {
     this.name = name;
     this.link = link;
+    this.id = id;
     this.templateSelector = templateSelector;
     this.handleCardImageClick = handleCardImageClick;
+    this.handleDeleteConfirmCard = handleDeleteConfirmCard;
+    this.handleLikeIcon = handleLikeIcon;
   }
 
   _getTemplate() {
@@ -33,12 +44,12 @@ class Card {
     return this._cardElement;
   }
 
-  _handleLikeBtn(evt) {
-    evt.target.classList.toggle("card__like-button_is-active");
+  _handleLikeIcon(evt) {
+    this.handleLikeIcon(evt);
   }
 
-  _handleDeleteCardBtn(evt) {
-    evt.target.parentElement.remove();
+  _handleDeleteCardBtn() {
+    this.handleDeleteConfirmCard(this.id, this._cardElement);
   }
 
   _handleCardImageClick(evt) {
@@ -51,7 +62,7 @@ class Card {
     });
 
     this._cardLikeBtn.addEventListener("click", (evt) => {
-      this._handleLikeBtn(evt);
+      this._handleLikeIcon(evt);
     });
 
     this._cardDeleteBtn.addEventListener("click", (evt) => {

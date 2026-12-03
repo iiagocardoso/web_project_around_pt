@@ -46,6 +46,28 @@
   margin-right: 29px;
 }
 
+.profile__image-container {
+  position: relative;
+}
+
+.profile__image-container:hover .profile__image-edit-button {
+  opacity: 1;
+}
+
+.profile__image-edit-button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background-image: url("../images/Vector.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+}
+
 .profile__add-button {
   width: 150px;
   height: 50px;

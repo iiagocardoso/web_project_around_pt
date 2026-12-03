@@ -12,15 +12,17 @@ export default class PopupWithForm extends Popup {
       this._handleFormSubmit(this._getInputValues());
       this.close();
     });
+    this._submitButton = this._popup.querySelector(".popup__button");
+    this._buttonText = this._submitButton.textContent;
   }
 
   setInputValues(data) {
     const inputName = this._popup.querySelector(".popup__input_type_name");
     const inputDescription = this._popup.querySelector(
-      ".popup__input_type_description",
+      ".popup__input_type_about",
     );
     inputName.value = data.name;
-    inputDescription.value = data.job;
+    inputDescription.value = data.about;
   }
 
   setEventListeners() {
@@ -32,6 +34,14 @@ export default class PopupWithForm extends Popup {
     const formElement = this._popup.querySelector(".popup__form");
     formElement.reset();
     this._formValidator.resetValidation();
+  }
+
+  renderLoading(isLoading) {
+    if (isLoading) {
+      this._submitButton.textContent = "Salvando...";
+    } else {
+      this._submitButton.textContent = this._buttonText;
+    }
   }
 
   _getInputValues() {

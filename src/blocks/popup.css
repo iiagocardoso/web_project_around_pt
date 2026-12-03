@@ -121,6 +121,10 @@
   border: 1px solid #ff0000;
 }
 
+.popup__content__confirm {
+  min-height: auto;
+}
+
 .popup__error {
   display: none;
 }

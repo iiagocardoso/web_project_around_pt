@@ -4,39 +4,17 @@ import PopupWithImage from "../components/PopupWithImage.js";
 import PopupWithForm from "../components/PopupWithForms.js";
 import Section from "../components/Section.js";
 import UserInfo from "../components/UserInfo.js";
-
-const initialCards = [
-  {
-    name: "Vale de Yosemite",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_yosemite.jpg",
-  },
-  {
-    name: "Lago Louise",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_lake-louise.jpg",
-  },
-  {
-    name: "Montanhas Carecas",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_bald-mountains.jpg",
-  },
-  {
-    name: "Latemar",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_latemar.jpg",
-  },
-  {
-    name: "Parque Nacional Vanoise",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_vanoise.jpg",
-  },
-  {
-    name: "Lago di Braies",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/web-code/moved_lago.jpg",
-  },
-];
+import Api from "../components/Api.js";
+import PopupWithConfirmation from "../components/PopupWithConfirmation.js";
 
 const profileEdit = document.querySelector(".profile__edit-button");
 const popupEdit = document.querySelector("#edit-popup");
 const newCardPopup = document.querySelector("#new-card-popup");
 const profileForm = popupEdit.querySelector("#edit-profile-form");
 const newCardForm = newCardPopup.querySelector("#new-card-form");
+const newCardBtn = document.querySelector(".profile__add-button");
+const avatarEditBtn = document.querySelector(".profile__image-edit-button");
+const avatarEditImageForm = document.querySelector("#edit-image-profile-form");
 
 const validationConfig = {
   formSelector: ".popup__form",
@@ -47,11 +25,36 @@ const validationConfig = {
   errorClass: "popup__error_visible",
 };
 
+const api = new Api({
+  baseUrl: "https://around-api.pt-br.tripleten-services.com/v1/",
+  headers: {
+    authorization: "ec372244-e4a9-4bb0-b98b-cea8245ce0e5",
+    "Content-Type": "application/json",
+  },
+});
+
+const handleAvatarFormSubmit = function (data) {
+  api
+    .editAvatar(data["link"])
+    .then((res) => {
+      userInfo.setUserInfo(res);
+      editAvatarPopup.close();
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+};
+
 const handleProfileFormSubmit = function (data) {
-  userInfo.setUserInfo({
-    name: data.name,
-    job: data.description,
-  });
+  api
+    .editUserInfo(data.name, data.about)
+    .then((res) => {
+      userInfo.setUserInfo(res);
+      editPopup.close();
+    })
+    .catch((err) => {
+      console.log(err);
+    });
 };
 
 const handleCardImageClick = function (evt) {
@@ -61,50 +64,112 @@ const handleCardImageClick = function (evt) {
   imagePopup.open({ name, link });
 };
 
+let cardIdToDelete;
+let cardElementToDelete;
+
+const handleDeleteConfirmCard = function (id, element) {
+  deleteCardPopup.open();
+  cardIdToDelete = id;
+  cardElementToDelete = element;
+};
+
+const handleCardToDeleteSubmit = function () {
+  api
+    .deleteCard(cardIdToDelete)
+    .then((res) => {
+      cardElementToDelete.remove();
+      deleteCardPopup.close();
+    })
+    .catch((err) => {
+      console.log(err);
+    });
+};
+
+const handleLikeIcon = function (evt) {
+  evt.target.classList.toggle("card__like-button_is-active");
+};
+
 const renderCard = function (item) {
   const newCard = new Card(
     item.name,
     item.link,
+    item._id,
     "#card-template",
     handleCardImageClick,
+    handleDeleteConfirmCard,
+    handleLikeIcon,
   );
   cardListSection.addItem(newCard.getCardElement());
 };
 
 const handleCardFormSubmit = function (data) {
-  renderCard({ name: data["place-name"], link: data["link"] });
+  api
+    .addNewCard(data["place-name"], data["link"])
+    .then((res) => {
+      renderCard(res);
+      addCardPopup.close();
+    })
+    .catch((err) => {
+      console.log(err);
+    });
 };
 
 const profileFormValidator = new FormValidator(validationConfig, profileForm);
+
 const cardFormValidator = new FormValidator(validationConfig, newCardForm);
+
+const avatarImageFormValidator = new FormValidator(
+  validationConfig,
+  avatarEditImageForm,
+);
+
 const imagePopup = new PopupWithImage("#image-popup");
+
 const editPopup = new PopupWithForm(
   "#edit-popup",
   handleProfileFormSubmit,
   profileFormValidator,
 );
+
 const addCardPopup = new PopupWithForm(
   "#new-card-popup",
   handleCardFormSubmit,
   cardFormValidator,
 );
+
+const deleteCardPopup = new PopupWithConfirmation(
+  "#confirm-popup",
+  handleCardToDeleteSubmit,
+);
+
+const editAvatarPopup = new PopupWithForm(
+  "#edit-image-profile-popup",
+  handleAvatarFormSubmit,
+  avatarImageFormValidator,
+);
+
 const userInfo = new UserInfo({
   nameSelector: ".profile__title",
-  jobSelector: ".profile__description",
+  aboutSelector: ".profile__description",
+  avatarSelector: ".profile__image",
 });
 
 let cardListSection;
-cardListSection = new Section(
-  {
-    items: initialCards,
-    renderer: renderCard,
-  },
-  ".cards__list",
-);
+Promise.all([api.getUserInfo(), api.getCards()]).then(([userData, cards]) => {
+  cardListSection = new Section(
+    {
+      items: cards,
+      renderer: renderCard,
+    },
+    ".cards__list",
+  );
+  userInfo.setUserInfo(userData);
+  cardListSection.renderItems();
+});
 
-cardListSection.renderItems();
 profileFormValidator.setEventListeners();
 cardFormValidator.setEventListeners();
+avatarImageFormValidator.setEventListeners();
 
 profileEdit.addEventListener("click", function () {
   handleOpenEditModal();
@@ -116,8 +181,11 @@ const handleOpenEditModal = function () {
   profileFormValidator.resetValidation();
 };
 
-const newCardBtn = document.querySelector(".profile__add-button");
-
 newCardBtn.addEventListener("click", function () {
   addCardPopup.open();
+});
+
+avatarEditBtn.addEventListener("click", function () {
+  editAvatarPopup.open();
+  avatarImageFormValidator.resetValidation();
 });

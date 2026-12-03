@@ -18,7 +18,18 @@
       </header>
       <main class="content">
         <section class="profile page__section">
-          <img class="profile__image" src="./images/avatar.jpg" alt="Avatar" />
+          <div class="profile__image-container">
+            <img
+              class="profile__image"
+              src="./images/avatar.jpg"
+              alt="Avatar"
+            />
+            <button
+              aria-label="Alterar imagem do perfil"
+              class="profile__image-edit-button"
+              type="button"
+            ></button>
+          </div>
           <div class="profile__info">
             <h1 class="profile__title">Jacques Cousteau</h1>
             <button
@@ -85,8 +96,8 @@
             <label class="popup__field">
               <input
                 id="profile-description"
-                class="popup__input popup__input_type_description"
-                name="description"
+                class="popup__input popup__input_type_about"
+                name="about"
                 placeholder="Sobre mim"
                 type="text"
                 required
@@ -149,6 +160,41 @@
           ></button>
           <img alt="" class="popup__image" src="#" />
           <p class="popup__caption"></p>
+        </div>
+      </div>
+      <div class="popup" id="confirm-popup">
+        <div class="popup__content popup__content__confirm">
+          <button
+            aria-label="Fechar pop-up"
+            class="popup__close"
+            type="button"
+          ></button>
+          <h3 class="popup__title">Tem certeza?</h3>
+          <button class="popup__button popup__button-confirm">Sim</button>
+        </div>
+      </div>
+      <div class="popup" id="edit-image-profile-popup">
+        <div class="popup__content popup__content__edit-image-profile">
+          <button
+            aria-label="Fechar pop-up"
+            class="popup__close"
+            type="button"
+          ></button>
+          <h3 class="popup__title">Alterar foto do perfil</h3>
+          <form class="popup__form" id="edit-image-profile-form" novalidate>
+            <label class="popup__field">
+              <input
+                id="profile-link-image"
+                class="popup__input popup__input_type_url"
+                name="link"
+                placeholder="Link de Imagem"
+                required
+                type="url"
+              />
+              <span class="popup__error" id="profile-link-image-error"></span>
+            </label>
+            <button class="popup__button popup__button-save">Salvar</button>
+          </form>
         </div>
       </div>
     </div>

@@ -1,18 +1,21 @@
 export default class UserInfo {
-  constructor({ nameSelector, jobSelector }) {
+  constructor({ nameSelector, aboutSelector, avatarSelector }) {
     this._userNameSelector = document.querySelector(nameSelector);
-    this._userJobSelector = document.querySelector(jobSelector);
+    this._userAboutSelector = document.querySelector(aboutSelector);
+    this._userAvatarSelector = document.querySelector(avatarSelector);
   }
 
   getUserInfo() {
     return {
       name: this._userNameSelector.textContent,
-      job: this._userJobSelector.textContent,
+      about: this._userAboutSelector.textContent,
+      avatar: this._userAvatarSelector.src,
     };
   }
 
   setUserInfo(data) {
     this._userNameSelector.textContent = data.name;
-    this._userJobSelector.textContent = data.job;
+    this._userAboutSelector.textContent = data.about;
+    this._userAvatarSelector.src = data.avatar;
   }
 }
