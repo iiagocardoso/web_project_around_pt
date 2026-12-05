@@ -3,6 +3,8 @@ class Card {
     name,
     link,
     id,
+    isLiked,
+    isOwner,
     templateSelector,
     handleCardImageClick,
     handleDeleteConfirmCard,
@@ -11,6 +13,8 @@ class Card {
     this.name = name;
     this.link = link;
     this.id = id;
+    this.isLiked = isLiked;
+    this.isOwner = isOwner;
     this.templateSelector = templateSelector;
     this.handleCardImageClick = handleCardImageClick;
     this.handleDeleteConfirmCard = handleDeleteConfirmCard;
@@ -31,9 +35,16 @@ class Card {
     this._cardTitle = this._cardElement.querySelector(".card__title");
     this._cardImage = this._cardElement.querySelector(".card__image");
     this._cardLikeBtn = this._cardElement.querySelector(".card__like-button");
+    this._cardLikeBtn.classList.toggle(
+      "card__like-button_is-active",
+      this.isLiked,
+    );
     this._cardDeleteBtn = this._cardElement.querySelector(
       ".card__delete-button",
     );
+    if (!this.isOwner) {
+      this._cardDeleteBtn.remove();
+    }
 
     this._cardTitle.textContent = this.name;
     this._cardImage.src = this.link;
@@ -45,7 +56,11 @@ class Card {
   }
 
   _handleLikeIcon(evt) {
-    this.handleLikeIcon(evt);
+    this.handleLikeIcon(
+      evt,
+      this.id,
+      this._cardLikeBtn.classList.contains("card__like-button_is-active"),
+    );
   }
 
   _handleDeleteCardBtn() {

@@ -10,7 +10,6 @@ export default class PopupWithForm extends Popup {
     submitForm.addEventListener("submit", (evt) => {
       evt.preventDefault();
       this._handleFormSubmit(this._getInputValues());
-      this.close();
     });
     this._submitButton = this._popup.querySelector(".popup__button");
     this._buttonText = this._submitButton.textContent;

@@ -34,6 +34,7 @@ const api = new Api({
 });
 
 const handleAvatarFormSubmit = function (data) {
+  editAvatarPopup.renderLoading(true);
   api
     .editAvatar(data["link"])
     .then((res) => {
@@ -42,10 +43,14 @@ const handleAvatarFormSubmit = function (data) {
     })
     .catch((err) => {
       console.log(err);
+    })
+    .finally(() => {
+      editAvatarPopup.renderLoading(false);
     });
 };
 
 const handleProfileFormSubmit = function (data) {
+  editPopup.renderLoading(true);
   api
     .editUserInfo(data.name, data.about)
     .then((res) => {
@@ -54,6 +59,9 @@ const handleProfileFormSubmit = function (data) {
     })
     .catch((err) => {
       console.log(err);
+    })
+    .finally(() => {
+      editPopup.renderLoading(false);
     });
 };
 
@@ -85,15 +93,20 @@ const handleCardToDeleteSubmit = function () {
     });
 };
 
-const handleLikeIcon = function (evt) {
-  evt.target.classList.toggle("card__like-button_is-active");
+const handleLikeIcon = function (evt, cardId, isLiked) {
+  api.changeLikeCardStatus(cardId, !isLiked).then((res) => {
+    evt.target.classList.toggle("card__like-button_is-active");
+  });
 };
 
 const renderCard = function (item) {
+  const isOwner = item.owner === currentUserId;
   const newCard = new Card(
     item.name,
     item.link,
     item._id,
+    item.isLiked,
+    isOwner,
     "#card-template",
     handleCardImageClick,
     handleDeleteConfirmCard,
@@ -155,7 +168,10 @@ const userInfo = new UserInfo({
 });
 
 let cardListSection;
+let currentUserId;
+
 Promise.all([api.getUserInfo(), api.getCards()]).then(([userData, cards]) => {
+  currentUserId = userData._id;
   cardListSection = new Section(
     {
       items: cards,

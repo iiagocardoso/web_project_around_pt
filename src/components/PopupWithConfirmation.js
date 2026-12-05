@@ -5,10 +5,10 @@ export default class PopupWithConfirmation extends Popup {
     super(popupSelector);
     this.handleConfirm = handleConfirm;
     this._confirmButton = this._popup.querySelector(".popup__button-confirm");
+    this._confirmButton.addEventListener("click", this.handleConfirm);
   }
 
   setEventListeners() {
     super.setEventListeners();
-    this._confirmButton.addEventListener("click", this.handleConfirm);
   }
 }
